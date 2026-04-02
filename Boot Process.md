@@ -4,7 +4,7 @@
 
 The kernel memory layout is illustrated below:
 
-![Kernel memory layout](media/out/kernel_linker.svg)
+![Kernel memory layout](media/kernel_linker.svg)
 
 **Base physical address:** `0x4000 0000`  
 **Higher-half offset:** `0xFFFF 0000 0000 0000`

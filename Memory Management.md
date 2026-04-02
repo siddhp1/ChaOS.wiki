@@ -1,24 +1,5 @@
 ## `mmu.c`
 
-### Page Table Mappings
-
-The identity and higher-half mapping is illustrated below:
-
-![Identity and higher-half mapping](media/out/identity_higher_half_mapping.svg)
-
-**L1 block size:** `1 GiB`  
-**L2 block size:** `2 MiB`
-
-### Page Table Entry Fields
-
-- Valid
-- Table
-- Access flag
-- Inner share
-- AttrIndx
-- PXN
-- UXN
-
 ### Enable MMU
 
 - **Set `MAIR_EL1`**
@@ -60,6 +41,71 @@ The identity and higher-half mapping is illustrated below:
 ### TLB Flush All
 
 - Invalidate all Stage 1 translations
+
+## `page.c`
+
+### Page Array and Free List
+
+The page array and free list is illustrated below:
+
+![Page array and free list](media/free_list.svg)
+
+## `kmap.c`
+
+### kmap
+
+- Physical pages are mapped to kernel virtual addresses by adding `0xFFFF 0000 0000 0000` to the physical address and vice versa
+
+## `pgtable.c`
+
+### Identity and Higher-Half Mapping
+
+The identity and higher-half mapping is illustrated below:
+
+![Identity and higher-half mapping](media/identity_higher_half_mapping.svg)
+
+### L3 Mapping
+
+The L3 mapping used by user processes and kernel heap is illustrated below:
+
+![L3 mapping](media/pgtable.svg)
+
+### Block Sizes
+
+- L0 block size: `512 GiB`  
+- L1 block size: `1 GiB`  
+- L2 block size: `2 MiB`  
+- L3 block size: `4 KiB`
+
+### Page Table Entry Fields
+
+- Valid
+- Table
+- Access flag
+- Inner share
+- AttrIndx
+- PXN
+- UXN
+
+## `user_access.c`
+
+### User Range Check
+
+- Checks that user virtual addresses are within the correct boundaries
+
+### Copy From User
+
+- Copies data from user-mapped addresses into kernel-mapped memory for safe access
+
+## `fault.c`
+
+### Data Abort Handler
+
+- Dumps ELR, ESR, FAR, SPSR registers and panics
+
+### Prefetch Abort Handler
+
+- Dumps ELR, ESR, FAR, SPSR registers and panics
 
 ## References
 

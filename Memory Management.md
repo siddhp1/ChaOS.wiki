@@ -87,6 +87,20 @@ The L3 mapping used by user processes and kernel heap is illustrated below:
 - PXN
 - UXN
 
+## `user_pgtable.c`
+
+### Copy Page Directory
+
+- Recursively copies page tables and page table entries
+- For each page table, iterate through the entries. If an entry points to another table, a new table is created, and the contents are copied recursively. Otherwise, a new page is allocated, and its contents are copied from the original page.
+- If the copying fails at any point, the entire copied directory is deleted
+
+### Free Page Directory
+
+- Recursively frees page tables
+- For each page table, iterate through the entries. If an entry points to another table, that table is freed recursively. Otherwise, the page is freed.
+- After all of the page table entries are freed, the page itself is freed
+
 ## `user_access.c`
 
 ### User Range Check

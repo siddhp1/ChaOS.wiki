@@ -121,3 +121,7 @@ The scheduler flow is illustrated below:
 ## `reaper.c`
 
 - When a task exits or destroyed, its state is set to `TASK_ZOMBIE`, and it is added to the end of the zombie queue. The reaper will periodically check the zombie queue, and when `system_tick` % `REAP_TICKS` == 0, it will free any tasks in the queue, allowing their resources to be reclaimed by the system.
+
+## References
+
+- [SPSR_EL1 Documentation](https://developer.arm.com/documentation/ddi0601/2026-03/AArch64-Registers/SPSR-EL1--Saved-Program-Status-Register--EL1-)

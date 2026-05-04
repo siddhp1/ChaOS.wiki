@@ -1,6 +1,8 @@
-## `gic.c`
+## `irq_controller.c`
 
 ### Initialization
+
+QEMU
 
 - Enables the system register interface to the GIC CPU interface by setting bit 0 of `ICC_SRE_EL1` to 1
 - Allows all interrupt priorities through by setting `ICC_PMR_EL1` to 0xFF
@@ -9,11 +11,22 @@
 - Wakes the redistributor for the current CPU
 - Configures interrupt ID 27 (timer interrupt `CNTVIRQ`) with priority 0x80 and enables it
 
+Raspberry Pi
+
+- Enables `CNTPNS` (physical non-secure timer) source for core 0
+
 ### Acknowledge
+
+QEMU
 
 - Returns the interrupt ID in `ICC_IAR1_EL1`
 
-### End of Interrupt
+Raspberry Pi
+
+- Reads the core 0 IRQ source register
+- If the CNTPNS bit is set, returns the timer IRQ ID, otherwise returns `IRQ_NONE`
+
+### End of Interrupt (QEMU Only)
 
 - Writes the interrupt ID back to `ICC_EOIR1_EL1` to signal to GIC that the interrupt is finished
 
@@ -26,11 +39,13 @@
 
 ### Dispatch
 
-- Gets the IRQ number from the GIC, ignoring spurious interrupts
+- Gets the IRQ number from the IRQ controller, ignoring spurious interrupts
 - Dispatches to the handler function for that specific IRQ number
 - Acknowleges the IRQ is complete when the handler returns
 
 ## `timer.c`
+
+Raspberry Pi follows the same steps, but uses `CNTP` (physical timer) instead of the `CNTV` (virtual timer).
 
 ### Initialization
 
@@ -48,6 +63,15 @@
 
 ## `uart.c`
 
+### `uart_init` (Raspberry Pi Only)
+
+- Disables UART
+- Sets GPIO14 and GPIO15 to alternate function 0, which is TXD and RXD respectively (for UART serial)
+- Disable pull-up and pull-down on GPIO14 and GPIO15
+- Sets baud rate to `115200`
+- Enables FIFO and sets word length to 8 bits
+- Enables UART, `TX` (transmit), and `RX` (recieve)
+
 ### `uart_getc`
 
 - Busy-waits until receive FIFO has data (polls `RXFE` flag)
@@ -55,6 +79,7 @@
 
 ### `uart_putc`
 
+- On Raspberry Pi, if the character is `\n`, a `\r` is emitted prior to the newline character
 - Busy-waits until transmit FIFO has space (polls `TXFF` flag)
 - Writes character to `UART_DR`
 
@@ -68,3 +93,4 @@
 - [CNTFRQ_EL0 Documentation](https://developer.arm.com/documentation/ddi0601/2026-03/AArch64-Registers/CNTFRQ-EL0--Counter-timer-Frequency-Register)
 - [CNTV_CTL_EL0 Documentation](https://developer.arm.com/documentation/ddi0601/2026-03/AArch64-Registers/CNTV-CTL-EL0--Counter-timer-Virtual-Timer-Control-Register)
 - [CNTV_TVAL_EL0 Documentation](https://developer.arm.com/documentation/ddi0601/2026-03/AArch64-Registers/CNTV-TVAL-EL0--Counter-timer-Virtual-Timer-TimerValue-Register)
+- [PL011 Registers Documentation](https://developer.arm.com/documentation/ddi0183/g/programmers-model/summary-of-registers)

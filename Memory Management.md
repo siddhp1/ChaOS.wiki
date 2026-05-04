@@ -2,7 +2,7 @@
 
 ### Enable MMU
 
-- **Set `MAIR_EL1`**
+- Set `MAIR_EL1`
 
   - Device Memory (Attribute 0)
     - Non-gathering
@@ -19,19 +19,20 @@
       - Read-allocate
       - Write-allocate
 
-- **Set `TCR_EL1`**
-  - Set T0SZ = 16 (use 48-bit virtual addresses for TTBR0)
-  - Set T1SZ = 16 (use 48-bit virtual addresses for TTBR1)
-  - Set TG0 = 4 KiB (granule size)
-  - Set TG1 = 4 KiB (granule size)
+- Set `TCR_EL1`
+  - Set `T0SZ`/`T1SZ` = 16 (use 48-bit virtual addresses for TTBR0/TTBR1)
+  - Set `TG0`/`TG1` = 4 KiB (granule size for TTBR0/TTBR1)
+  - Set `IRGN0`/`IRGN1` = WBWA (write-back, write allocate for inner shareable cache for TTBR0/TTBR1)
+  - Set `ORGN0`/`ORGN1` = WBWA (write-back, write allocate for outer shareable cache for TTBR0/TTBR1)
+  - Set `SH0`/`SH1` = `0b11` (Page table mappings are inner shareable for TTBR0/TTBR1)
 
-- **Set `TTBR0_EL1`**
-  - Set TTBR0_EL1 to the base physical address of the root (L0) translation table used for identity mapping
+- Set `TTBR0_EL1`
+  - Set `TTBR0_EL1` to the base physical address of the root (L0) translation table used for identity mapping
 
-- **Set `TTBR1_EL1`**
-  - Set TTBR1_EL1 to the base physical address of the root (L0) translation table used for higher-half mapping
+- Set `TTBR1_EL1`
+  - Set `TTBR1_EL1` to the base physical address of the root (L0) translation table used for higher-half mapping
 
-- **Set `SCTLR_EL1`**
+- Set `SCTLR_EL1`
   - Enable MMU
   - Enable data cache
   - Enable instruction cache
@@ -41,6 +42,13 @@
 ### TLB Flush All
 
 - Invalidate all Stage 1 translations
+
+## `platform/phys.h`
+
+### Physical Memory Ranges
+
+- For QEMU, the physical memory range is `0x4000 0000` to `0x6000 0000` (512 MiB).  
+- For Raspberry Pi, the physical memory range is `0x0008 0000` to `0x2000 0000` (512 MiB).
 
 ## `page.c`
 
@@ -56,13 +64,24 @@ The page array and free list is illustrated below:
 
 - Physical pages are mapped to kernel virtual addresses by adding `0xFFFF 0000 0000 0000` to the physical address and vice versa
 
+## `platform/mmu_map.h`
+
+### Device Memory Ranges
+
+- For QEMU, the device memory range is `0x0000 0000` to `0x4000 0000`.  
+- For Raspberry Pi, the device memory range is `0x3F00 0000` to `0x8000 0000`.  
+
 ## `pgtable.c`
 
 ### Identity and Higher-Half Mapping
 
-The identity and higher-half mapping is illustrated below:
+The common identity/higher-half page table structure for QEMU is illustrated below:
 
-![Identity and higher-half mapping](media/identity_higher_half_mapping.svg)
+![Identity and higher-half mapping](media/common_mapping_qemu.svg)
+
+The common identity/higher-half page table structure for Raspberry Pi is illustrated below:
+
+![Identity and higher-half mapping](media/common_mapping_rpi.svg)
 
 ### L3 Mapping
 
@@ -130,3 +149,4 @@ The L3 mapping used by user processes and kernel heap is illustrated below:
 - [Virtual Address Size Documentation](https://developer.arm.com/documentation/101811/0105/Address-spaces/Size-of-virtual-addresses)
 - [SCTLR_EL1 Documentation](https://developer.arm.com/documentation/ddi0601/2025-12/AArch64-Registers/SCTLR-EL1--System-Control-Register--EL1-)
 - [VMALLE1S Documentation](https://developer.arm.com/documentation/ddi0601/2025-12/AArch64-Instructions/TLBI-VMALLE1IS--TLBI-VMALLE1ISNXS--TLB-Invalidate-by-VMID--All-at-stage-1--EL1--Inner-Shareable)
+- [Raspberry Pi Processors Documentation](https://www.raspberrypi.com/documentation/computers/processors.html)

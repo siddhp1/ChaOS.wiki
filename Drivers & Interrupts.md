@@ -93,4 +93,5 @@ Raspberry Pi follows the same steps, but uses `CNTP` (physical timer) instead of
 - [CNTFRQ_EL0 Documentation](https://developer.arm.com/documentation/ddi0601/2026-03/AArch64-Registers/CNTFRQ-EL0--Counter-timer-Frequency-Register)
 - [CNTV_CTL_EL0 Documentation](https://developer.arm.com/documentation/ddi0601/2026-03/AArch64-Registers/CNTV-CTL-EL0--Counter-timer-Virtual-Timer-Control-Register)
 - [CNTV_TVAL_EL0 Documentation](https://developer.arm.com/documentation/ddi0601/2026-03/AArch64-Registers/CNTV-TVAL-EL0--Counter-timer-Virtual-Timer-TimerValue-Register)
+- [BCM2836 Peripherals Documentation](https://pip-assets.raspberrypi.com/categories/506-raspberry-pi-2-model-b/documents/RP-008250-DS-1-bcm2836-peripherals.pdf?disposition=inline)
 - [PL011 Registers Documentation](https://developer.arm.com/documentation/ddi0183/g/programmers-model/summary-of-registers)

@@ -1,6 +1,6 @@
 ## `initramfs.c`
 
-- Initializes a in-memory filesystem from kernel-linked binary blob (`initramfs_start` to `initramfs_end`)
+- Initializes an in-memory filesystem from a kernel-linked cpio newc binary blob (`initramfs_start` to `initramfs_end`)
 - Parses the binary blob into an array of `initramfs_file` structures (name, size, data pointer)
 - Performs file lookup using linear search with string comparison on filenames (`initramfs_lookup`)
 - Loads initial user process (`bin/init`) from initramfs and creates its user task via `create_user_process()`
@@ -31,3 +31,7 @@
   - If the inputted string is "hello", the shell forks and executes `hello.c`
   - If the inputted string is "exit", the shell exits with status code 0
   - Otherwise, the shell outputs an error with the unknown input string
+
+## References
+
+- [cpio Initramfs Buffer Documentation](https://www.kernel.org/doc/Documentation/early-userspace/buffer-format.txt)

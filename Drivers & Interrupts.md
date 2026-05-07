@@ -2,7 +2,7 @@
 
 ### Initialization
 
-QEMU
+#### QEMU
 
 - Enables the system register interface to the GIC CPU interface by setting bit 0 of `ICC_SRE_EL1` to 1
 - Allows all interrupt priorities through by setting `ICC_PMR_EL1` to 0xFF
@@ -11,24 +11,30 @@ QEMU
 - Wakes the redistributor for the current CPU
 - Configures interrupt ID 27 (timer interrupt `CNTVIRQ`) with priority 0x80 and enables it
 
-Raspberry Pi
+#### Raspberry Pi
 
 - Enables `CNTPNS` (physical non-secure timer) source for core 0
 
 ### Acknowledge
 
-QEMU
+#### QEMU
 
 - Returns the interrupt ID in `ICC_IAR1_EL1`
 
-Raspberry Pi
+#### Raspberry Pi
 
 - Reads the core 0 IRQ source register
 - If the CNTPNS bit is set, returns the timer IRQ ID, otherwise returns `IRQ_NONE`
 
-### End of Interrupt (QEMU Only)
+### End of Interrupt
+
+#### QEMU
 
 - Writes the interrupt ID back to `ICC_EOIR1_EL1` to signal to GIC that the interrupt is finished
+
+#### Raspberry Pi
+
+- Does nothing
 
 ## `irq.c`
 
@@ -45,9 +51,9 @@ Raspberry Pi
 
 ## `timer.c`
 
-Raspberry Pi follows the same steps, but uses `CNTP` (physical timer) instead of the `CNTV` (virtual timer).
-
 ### Initialization
+
+#### QEMU
 
 - Reads the system counter frequency from `CNTFRQ_EL0` to determine clock rate
 - Calculates timer interval ticks based on desired frequency (10 Hz by default)
@@ -55,15 +61,31 @@ Raspberry Pi follows the same steps, but uses `CNTP` (physical timer) instead of
 - Enables the virtual timer interrupt by setting bit 1 of `CNTV_CTL_EL0`
 - Registers `timer_interrupt()` as the handler for IRQ `TIMER_IRQ`
 
+#### Raspberry Pi
+
+- Follows the same steps as QEMU, but uses `CNTP` (physical timer) instead of the `CNTV` (virtual timer).
+
 ### Timer Interrupt Handler
+
+#### QEMU
 
 - Re-arms the timer immediately by writing `timer_interval_ticks` to `CNTV_TVAL_EL0` (schedules the next timer interrupt)
 - Increments the global tick counter `system_tick`
 - Calls `scheduler_tick()` to let the scheduler account for the tick (e.g., for preemption/time-slice updates, waking sleeping tasks, etc.)
 
+#### Raspberry Pi
+
+- Follows the same steps as QEMU, but uses `CNTP` (physical timer) instead of the `CNTV` (virtual timer).
+
 ## `uart.c`
 
-### `uart_init` (Raspberry Pi Only)
+### `uart_init`
+
+#### QEMU
+
+- Does nothing
+
+#### Raspberry Pi
 
 - Disables UART
 - Sets GPIO14 and GPIO15 to alternate function 0, which is TXD and RXD respectively (for UART serial)
@@ -79,9 +101,15 @@ Raspberry Pi follows the same steps, but uses `CNTP` (physical timer) instead of
 
 ### `uart_putc`
 
-- On Raspberry Pi, if the character is `\n`, a `\r` is emitted prior to the newline character
+#### QEMU
+
 - Busy-waits until transmit FIFO has space (polls `TXFF` flag)
 - Writes character to `UART_DR`
+
+#### Raspberry Pi
+
+- If the character is `\n`, a `\r` is emitted prior to the newline character
+- Busy-wait and write is identical to QEMU
 
 ## References
 
